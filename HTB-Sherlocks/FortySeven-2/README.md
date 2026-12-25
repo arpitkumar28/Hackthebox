@@ -1,53 +1,48 @@
 ---
+
 title: "HTB Sherlock: FortySeven-2 | Malware Analysis of AsyncShell"
-description: "Static malware analysis of the FortySeven-2 Sherlock sample associated with Mysterious Elephant (APT-K-47), covering PE metadata, .NET identification, strings, process execution, command handling, and C2 indicators."
+description: "Complete Hack The Box FortySeven-2 Sherlock walkthrough covering static malware analysis, PE metadata, .NET identification, FLOSS strings, process execution, command handling, and C2 indicators."
+permalink: /HTB-Sherlocks/FortySeven-2/
 tags:
-  - Hack The Box
-  - Sherlocks
-  - Malware Analysis
-  - Mysterious Elephant
-  - APT-K-47
-  - AsyncShell
-  - .NET
-  - PE Analysis
-  - FLOSS
-  - SOC
-  - Blue Team
-status: "Draft — two task values still require sample-level verification"
+
+- Hack The Box
+- Sherlocks
+- Malware Analysis
+- Mysterious Elephant
+- APT-K-47
+- AsyncShell
+- .NET
+- PE Analysis
+- FLOSS
+- SOC
+- Blue Team
+  status: "Draft — two task values still require sample-level verification"
+
 ---
 
 # HTB Sherlock — FortySeven-2
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Hack%20The%20Box-Sherlock-9FEF00?style=for-the-badge&logo=hackthebox&logoColor=black" alt="Hack The Box Sherlock" />
-  <img src="https://img.shields.io/badge/Difficulty-Very%20Easy-success?style=for-the-badge" alt="Very Easy" />
-  <img src="https://img.shields.io/badge/Category-Malware%20Analysis-blue?style=for-the-badge" alt="Malware Analysis" />
-  <img src="https://img.shields.io/badge/Status-In%20Progress-orange?style=for-the-badge" alt="Write-up verification in progress" />
-</p>
+\<p align="center">   \<img src="[https://img.shields.io/badge/Hack%20The%20Box-Sherlock-9FEF00?style=for-the-badge&logo=hackthebox&logoColor=black](https://img.shields.io/badge/Hack%20The%20Box-Sherlock-9FEF00?style=for-the-badge\&logo=hackthebox\&logoColor=black)" alt="Hack The Box Sherlock" />   \<img src="[https://img.shields.io/badge/Difficulty-Very%20Easy-success?style=for-the-badge](https://img.shields.io/badge/Difficulty-Very%20Easy-success?style=for-the-badge)" alt="Very Easy" />   \<img src="[https://img.shields.io/badge/Category-Malware%20Analysis-blue?style=for-the-badge](https://img.shields.io/badge/Category-Malware%20Analysis-blue?style=for-the-badge)" alt="Malware Analysis" />   \<img src="[https://img.shields.io/badge/Status-Draft-orange?style=for-the-badge](https://img.shields.io/badge/Status-Draft-orange?style=for-the-badge)" alt="Draft — verification in progress" /> \</p>
 
-<p align="center">
-  <b>Static analysis of a .NET command-shell implant associated with Mysterious Elephant (APT-K-47).</b>
-  <br />
-  PE metadata · .NET inspection · FLOSS strings · Process execution · C2 indicators
-</p>
+\<p align="center">   \<b>Static analysis of a .NET command-shell implant associated with Mysterious Elephant (APT-K-47).\</b>   \<br />   PE metadata · .NET inspection · FLOSS strings · Process execution · C2 indicators \</p>
 
 ---
 
 ## 1. Sherlock Information
 
-| Field | Details |
-|---|---|
-| Platform | Hack The Box |
-| Lab type | Sherlock |
-| Name | FortySeven-2 |
-| Difficulty | Very Easy |
-| Category | Malware Analysis |
-| XP reward | 273 |
-| Release date | 10 December 2026 |
-| Threat actor | Mysterious Elephant / APT-K-47 |
-| Malware family | AsyncShell (name used in the Sherlock context) |
-| Sample | `FortySeven-2.zip` |
-| Analysis approach | Static analysis; sample not executed |
+| Field             | Details                                        |
+| ----------------- | ---------------------------------------------- |
+| Platform          | Hack The Box                                   |
+| Lab type          | Sherlock                                       |
+| Name              | FortySeven-2                                   |
+| Difficulty        | Very Easy                                      |
+| Category          | Malware Analysis                               |
+| XP reward         | 273                                            |
+| Release date      | 10 December 2026                               |
+| Threat actor      | Mysterious Elephant / APT-K-47                 |
+| Malware family    | AsyncShell (name used in the Sherlock context) |
+| Sample            | `FortySeven-2.zip`                             |
+| Analysis approach | Static analysis; sample not executed           |
 
 ## 2. Scenario
 
@@ -141,15 +136,15 @@ This supports identifying the executable as a .NET Framework 4.7.2 application.
 
 The public PEStudio screenshot shows the following notable metadata:
 
-| Field | Observed value |
-|---|---|
-| File name / Internal name | `04122023.exe` |
-| File description | `04122023` |
-| File version | `1.0.0.0` |
-| Product version | `1.0.0.0` |
-| Framework | .NET Framework 4.7.2 |
-| PE timestamp display | `Fri May 12 10:09:17 2084` |
-| Manifest execution level | `asInvoker` |
+| Field                     | Observed value             |
+| ------------------------- | -------------------------- |
+| File name / Internal name | `04122023.exe`             |
+| File description          | `04122023`                 |
+| File version              | `1.0.0.0`                  |
+| Product version           | `1.0.0.0`                  |
+| Framework                 | .NET Framework 4.7.2       |
+| PE timestamp display      | `Fri May 12 10:09:17 2084` |
+| Manifest execution level  | `asInvoker`                |
 
 The timestamp is unusual because it lies in the future.
 
@@ -191,14 +186,14 @@ They should be correlated with the decompiled methods rather than treated as suf
 
 The public decompilation screenshots show these methods:
 
-| Method | Observed purpose |
-|---|---|
-| `Main()` | Controls execution and reconnection attempts. |
-| `ConnectAndExecuteAsync()` | Creates a TCP client and starts the connection workflow. |
-| `SendIdentificationDataAsync()` | Sends the username and machine name. |
-| `ProcessCommandsAsync()` | Receives commands and checks for the session-ending keyword. |
-| `ReceiveCommandAsync()` | Reads data from the network stream. |
-| `ExecuteCommandAsync()` | Starts command execution and returns output through the stream. |
+| Method                          | Observed purpose                                                |
+| ------------------------------- | --------------------------------------------------------------- |
+| `Main()`                        | Controls execution and reconnection attempts.                   |
+| `ConnectAndExecuteAsync()`      | Creates a TCP client and starts the connection workflow.        |
+| `SendIdentificationDataAsync()` | Sends the username and machine name.                            |
+| `ProcessCommandsAsync()`        | Receives commands and checks for the session-ending keyword.    |
+| `ReceiveCommandAsync()`         | Reads data from the network stream.                             |
+| `ExecuteCommandAsync()`         | Starts command execution and returns output through the stream. |
 
 The screenshots show that the program retries after connection errors and reports reconnection status.
 
@@ -238,23 +233,23 @@ The task asks for the prefix that selects the alternate interpreter instead of t
 
 # 5. Findings and Indicators
 
-| Type | Finding | Evidence / Note |
-|---|---|---|
-| Original filename | `04122023.exe` | PE version strings / FLOSS output |
-| Framework | .NET Framework 4.7.2 | Detect It Easy and FLOSS metadata |
-| SHA-256 | `5488dbae6130ffd0a0840a1cce2b5add22967697c23c924150966eaecebea3c4` | Public analysis artifact; compare with local hash |
-| C2 IPv4 | `185.243.113.187` | FLOSS static string and decompiled connection screenshot |
-| Session termination | `exit` | FLOSS string and decompiled command loop |
-| Alternate interpreter prefix | `powershell` | FLOSS static string |
-| Process execution | .NET `ProcessStartInfo` members | FLOSS strings |
-| Reconnection behaviour | Retry loop in decompiled `Main()` | Public decompilation screenshot |
-| Identification data | Username and machine name | Decompiled `SendIdentificationDataAsync()` |
-| C2 port | Pending verification | Public screenshot is insufficient to establish the accepted value |
-| Longer suspicious import | Pending verification | Previous candidate submissions were rejected by HTB |
+| Type                         | Finding                                                            | Evidence / Note                                                   |
+| ---------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Original filename            | `04122023.exe`                                                     | PE version strings / FLOSS output                                 |
+| Framework                    | .NET Framework 4.7.2                                               | Detect It Easy and FLOSS metadata                                 |
+| SHA-256                      | `5488dbae6130ffd0a0840a1cce2b5add22967697c23c924150966eaecebea3c4` | Public analysis artifact; compare with local hash                 |
+| C2 IPv4                      | `185.243.113.187`                                                  | FLOSS static string and decompiled connection screenshot          |
+| Session termination          | `exit`                                                             | FLOSS string and decompiled command loop                          |
+| Alternate interpreter prefix | `powershell`                                                       | FLOSS static string                                               |
+| Process execution            | .NET `ProcessStartInfo` members                                    | FLOSS strings                                                     |
+| Reconnection behaviour       | Retry loop in decompiled `Main()`                                  | Public decompilation screenshot                                   |
+| Identification data          | Username and machine name                                          | Decompiled `SendIdentificationDataAsync()`                        |
+| C2 port                      | Pending verification                                               | Public screenshot is insufficient to establish the accepted value |
+| Longer suspicious import     | Pending verification                                               | Previous candidate submissions were rejected by HTB               |
 
 ## 5.1 Important Network Indicator
 
-<badge color="warning">Suspicious infrastructure — do not connect</badge>
+**Warning: Suspicious infrastructure — do not connect.**
 
 ```text
 185.243.113.187
@@ -272,17 +267,17 @@ Do not attempt to establish a connection to the address for verification.
 
 The table below separates the answers entered successfully from the two unresolved questions.
 
-| Task | Question | Current answer | Status |
-|---:|---|---|---|
-| 1 | Original executable filename | `04122023.exe` | Entered successfully |
-| 2 | Listed creation time | `2084-05-12 10:09:17` | Entered successfully |
-| 3 | Name used by Knownsec 404 | `AsyncShell` | Entered successfully |
-| 4 | Framework | `.NET` | Entered successfully |
-| 5 | Longer suspicious process-execution import | Pending local PEStudio verification | Previous submissions rejected |
-| 6 | Hardcoded C2 IP address | `185.243.113.187` | Entered successfully |
-| 7 | C2 port | Pending local decompilation verification | `3` was rejected |
-| 8 | Session termination keyword | `exit` | Entered successfully |
-| 9 | Prefix for the alternate interpreter | `powershell` | Entered successfully |
+| Task | Question                                   | Current answer                           | Status                        |
+| ---: | ------------------------------------------ | ---------------------------------------- | ----------------------------- |
+|    1 | Original executable filename               | `04122023.exe`                           | Entered successfully          |
+|    2 | Listed creation time                       | `2084-05-12 10:09:17`                    | Entered successfully          |
+|    3 | Name used by Knownsec 404                  | `AsyncShell`                             | Entered successfully          |
+|    4 | Framework                                  | `.NET`                                   | Entered successfully          |
+|    5 | Longer suspicious process-execution import | Pending local PEStudio verification      | Previous submissions rejected |
+|    6 | Hardcoded C2 IP address                    | `185.243.113.187`                        | Entered successfully          |
+|    7 | C2 port                                    | Pending local decompilation verification | `3` was rejected              |
+|    8 | Session termination keyword                | `exit`                                   | Entered successfully          |
+|    9 | Prefix for the alternate interpreter       | `powershell`                             | Entered successfully          |
 
 ## 6.1 Why Tasks 5 and 7 Remain Open
 
@@ -401,12 +396,12 @@ If the indicator appears in a real environment:
 
 The following are potential behaviour mappings for detections and reporting. Validate them against the full program and execution telemetry before assigning them to a confirmed incident.
 
-| Observed behaviour | Potential ATT&CK technique | Notes |
-|---|---|---|
-| Command interpreter execution | T1059.003 — Windows Command Shell | The task describes normal `cmd.exe` execution. |
-| PowerShell interpreter execution | T1059.001 — PowerShell | The string `powershell` is present in the sample. |
+| Observed behaviour                    | Potential ATT&CK technique         | Notes                                                                                                                                       |
+| ------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command interpreter execution         | T1059.003 — Windows Command Shell  | The task describes normal `cmd.exe` execution.                                                                                              |
+| PowerShell interpreter execution      | T1059.001 — PowerShell             | The string `powershell` is present in the sample.                                                                                           |
 | Application-layer command and control | T1071 — Application Layer Protocol | Use only if the protocol details support this mapping. Current evidence confirms TCP communication but not a specific application protocol. |
-| Ingress tool transfer / exfiltration | Not mapped from current evidence | No separate tool transfer or file exfiltration has been established in the evidence reviewed. |
+| Ingress tool transfer / exfiltration  | Not mapped from current evidence   | No separate tool transfer or file exfiltration has been established in the evidence reviewed.                                               |
 
 ---
 
@@ -424,17 +419,17 @@ The following are potential behaviour mappings for detections and reporting. Val
 
 # 10. Tools and Techniques
 
-| Tool / Technique | Purpose |
-|---|---|
-| Detect It Easy | Executable format and framework identification |
-| PEStudio | PE metadata and import inspection |
-| FLOSS | Static and decoded string extraction |
-| ILSpy / dnSpy | .NET decompilation |
-| SHA-256 | Sample integrity verification |
-| `file` | File type identification |
-| `strings` | Printable string extraction |
-| Hexadecimal inspection | Binary metadata investigation |
-| Static analysis | Investigate malware without executing it |
+| Tool / Technique       | Purpose                                        |
+| ---------------------- | ---------------------------------------------- |
+| Detect It Easy         | Executable format and framework identification |
+| PEStudio               | PE metadata and import inspection              |
+| FLOSS                  | Static and decoded string extraction           |
+| ILSpy / dnSpy          | .NET decompilation                             |
+| SHA-256                | Sample integrity verification                  |
+| `file`                 | File type identification                       |
+| `strings`              | Printable string extraction                    |
+| Hexadecimal inspection | Binary metadata investigation                  |
+| Static analysis        | Investigate malware without executing it       |
 
 ---
 
@@ -486,15 +481,15 @@ Those two values must be confirmed from the actual local executable before this 
 
 ---
 
-<p align="center">
-  <b>Investigate safely · Preserve evidence · Verify every indicator</b>
-  <br />
-  HTB Sherlock — FortySeven-2
-  <br /><br />
-  <a href="https://github.com/arpitkumar28">GitHub</a> ·
-  <a href="https://www.linkedin.com/in/arpitkumar0211/">LinkedIn</a>
-</p>
+\<p align="center">
+&#x20; \<b>Investigate safely · Preserve evidence · Verify every indicator\</b>
+&#x20; \<br />
+&#x20; HTB Sherlock — FortySeven-2
+&#x20; \<br />\<br />
+&#x20; \<a href="[https://github.com/arpitkumar28](https://github.com/arpitkumar28)">GitHub\</a> ·
+&#x20; \<a href="[https://www.linkedin.com/in/arpitkumar0211/](https://www.linkedin.com/in/arpitkumar0211/)">LinkedIn\</a>
+\</p>
 
-<p align="center">
-  #HackTheBox #Sherlocks #MalwareAnalysis #AsyncShell #APT47 #CyberSecurity #BlueTeam #SOCAnalyst
-</p>
+\<p align="center">
+&#x20; \#HackTheBox #Sherlocks #MalwareAnalysis #AsyncShell #APT47 #CyberSecurity #BlueTeam #SOCAnalyst
+\</p>
