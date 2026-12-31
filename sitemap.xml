@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
@@ -18,7 +19,11 @@
   </url>
 
   <url>
-  <loc>https://arpitkumar28.github.io/Hackthebox/HTB-Sherlocks/The-Tunnel-Without-Walls/</loc>
+    <loc>https://arpitkumar28.github.io/Hackthebox/HTB-Sherlocks/The-Tunnel-Without-Walls/</loc>
+  </url>
+
+  <url>
+    <loc>https://arpitkumar28.github.io/Hackthebox/HTB-Sherlocks/ShellForSell/</loc>
   </url>
 
 </urlset>
